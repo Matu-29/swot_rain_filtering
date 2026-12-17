@@ -388,6 +388,7 @@ def filter_directory(
     overwrite: bool = False,
     skip_existing: bool = False,
     max_files: int | None = None,
+    every: int = 1,
     inplace: bool = False,
     failure_log: str | Path | None = None,
     **filter_kwargs: Any,
@@ -399,6 +400,8 @@ def filter_directory(
     ``inplace=True`` (then each input file is overwritten).
     Optional ``start_date`` / ``end_date`` filter on pass start time (UTC).
     If ``max_files`` is set, only the first N sorted matches are processed.
+    If ``every`` > 1, only one file out of ``every`` is kept (pilot runs spread
+    over the whole period).
     """
     # Create the output directory to store the filtered files,
     # if we do not overwrite the input files.
@@ -422,6 +425,10 @@ def filter_directory(
         )
     else:
         files = all_files
+
+    # Keep one file out of `every` (pilot runs over a long period)
+    if every > 1:
+        files = files[::every]
 
     # Keep track of the number of files discovered.
     discovered = len(files)

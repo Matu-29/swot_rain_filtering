@@ -68,6 +68,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Process at most N files (sorted), useful for quick tests",
     )
     p.add_argument(
+        "--every",
+        type=int,
+        default=1,
+        help="Process one file out of N (pilot run spread over the whole period; --swot-root mode)",
+    )
+    p.add_argument(
         "--start-date",
         default=None,
         help="Keep passes with start time on/after this date (YYYY-MM-DD or YYYYMMDD, UTC)",
@@ -238,6 +244,7 @@ def main(argv: list[str] | None = None) -> int:
             start_date=start_date,
             end_date=end_date,
             max_files=args.max_files,
+            every=args.every,
             **batch_kwargs,
         )
 
