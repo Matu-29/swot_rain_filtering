@@ -129,7 +129,7 @@ def open_swot(swot_nc_path, lon_map_min=-180, lon_map_max=180, lat_map_min=-90, 
 ###########################################
     
 
-def find_swath_bands(swh):
+def find_swath_bands(swh, min_width=5):
     """
     First and last column (inclusive) of each contiguous band of columns holding data.
 
@@ -137,14 +137,17 @@ def find_swath_bands(swh):
     mask is padded with an empty column on each side, so a band touching column 0
     or the last column is still found (this happens in some L3 files; in L2 the
     outer columns are always empty).
+    Bands narrower than ``min_width`` columns are ignored: L3 files often have a
+    few stray pixels in the nadir gap, which would otherwise be seen as a third band.
     Returns (start_idxs, end_idxs); normally 2 bands (left and right swath).
     """
     swh = np.asarray(swh, dtype=float)
     has_data = np.any(np.isfinite(swh) & (swh != 0), axis=0).astype(int)
-    transitions = np.diff(np.concatenate(([0], has_data, [0])))
+    transitions = np.diff(np.concatenate(([0], has_data, [0]))) # np.diff(array) = array[1:] - array[:-1]
     start_idxs = np.where(transitions == 1)[0]
     end_idxs = np.where(transitions == -1)[0] - 1
-    return start_idxs, end_idxs
+    wide = (end_idxs - start_idxs + 1) >= min_width
+    return start_idxs[wide], end_idxs[wide]
 
 
 def format_ds_swot(ds_swot, lon_map_min, lon_map_max, lat_map_min, lat_map_max, scale_MAD=2.5, untrustable_hs=40, kernel_size_nan=7, step_to_crop_at_edges=2,remove_rain=True, coef_hs_untrustable = 0.3, window_size=60,native_filtering=True, already_flipped=False):
